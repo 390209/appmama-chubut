@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Banco Chubut">
+<meta name="theme-color" content="#0093d6">
+<title>Banco del Chubut - Práctica</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height:100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:#eef1f4;
+    color:#333;
+    overflow:hidden;
+  }
+  .app {
+    max-width:480px; margin:0 auto; height:100%;
+    background:#f2f4f7;
+    display:flex; flex-direction:column;
+    position:relative;
+  }
+  .screen { display:none; flex:1; flex-direction:column; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .screen.active { display:flex; }
+
+  /* ===== Colores banco ===== */
+  :root{
+    --bch-blue:#0093d6;
+    --bch-blue-dark:#0079c1;
+    --bch-cyan:#37b6e9;
+    --txt-muted:#8a95a5;
+  }
+
+  /* ===== LOGIN ===== */
+  #login { background:linear-gradient(160deg,#0093d6 0%, #0068b3 100%); align-items:center; justify-content:flex-start; padding:0 26px; }
+  .login-inner{ width:100%; max-width:360px; margin-top:16vh; text-align:center; }
+  .bch-logo-big{ font-size:46px; font-weight:800; color:#fff; letter-spacing:1px; }
+  .bch-logo-big span{ color:#ffd23f; }
+  .bch-sub{ color:#e6f4fb; font-size:14px; margin-top:4px; margin-bottom:38px; }
+  .login-card{ background:#fff; border-radius:20px; padding:26px 22px; box-shadow:0 12px 30px rgba(0,0,0,.18); text-align:left; }
+  .login-card h2{ font-size:19px; color:#213040; margin-bottom:18px; text-align:center; }
+  .field{ margin-bottom:16px; }
+  .field label{ font-size:13px; color:#6b7684; display:block; margin-bottom:6px; }
+  .field input{
+    width:100%; padding:14px 14px; font-size:16px;
+    border:1.5px solid #d7dee6; border-radius:12px; outline:none; background:#f8fafc;
+  }
+  .field input:focus{ border-color:var(--bch-blue); background:#fff; }
+  .btn-primary{
+    width:100%; padding:15px; border:none; border-radius:12px;
+    background:var(--bch-blue); color:#fff; font-size:16px; font-weight:700; margin-top:6px;
+    cursor:pointer;
+  }
+  .btn-primary:active{ background:var(--bch-blue-dark); }
+  .login-hint{ text-align:center; color:#eaf6fd; font-size:12.5px; margin-top:22px; line-height:1.5; }
+
+  /* ===== HEADER Inicio ===== */
+  .home-top{ background:#fff; padding:16px 18px 10px; display:flex; align-items:center; justify-content:space-between; }
+  .bch-logo{ font-size:24px; font-weight:800; color:#0079c1; letter-spacing:.5px; }
+  .bch-logo span{ color:#e63946; }
+  .bch-logo small{ display:block; font-size:9px; font-weight:500; color:#8a95a5; letter-spacing:.5px; }
+  .top-icons{ display:flex; gap:16px; color:#8a95a5; font-size:20px; }
+  .top-icons span{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+  .greet-bar{ background:linear-gradient(90deg,#0093d6,#37b6e9); color:#fff; padding:11px 18px; font-size:17px; font-weight:600; display:flex; align-items:center; justify-content:space-between; }
+
+  .content{ padding:16px; }
+
+  .balance-card{ background:#fff; border-radius:16px; padding:18px; box-shadow:0 3px 10px rgba(0,0,0,.05); margin-bottom:18px; }
+  .balance-card .lbl{ font-size:13px; color:#6b7684; }
+  .balance-row{ display:flex; align-items:center; justify-content:space-between; margin-top:2px; }
+  .balance-amount{ font-size:28px; font-weight:800; color:#1f2a37; }
+  .ca-badge{ width:44px; height:44px; border-radius:50%; background:#e8f4fb; color:#0093d6; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; }
+  .link-blue{ color:#0093d6; font-size:14px; font-weight:600; margin-top:10px; display:inline-block; cursor:pointer; }
+
+  .actions{ display:flex; justify-content:space-between; margin-bottom:22px; }
+  .action{ flex:1; text-align:center; cursor:pointer; }
+  .action .ic{ width:54px; height:54px; margin:0 auto 6px; border-radius:16px; background:#eaf6fd; color:#0093d6; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .action .tx{ font-size:11.5px; color:#4a5563; line-height:1.2; }
+
+  .sec-title{ font-size:16px; font-weight:700; color:#2a3543; margin:6px 2px 10px; }
+
+  .card-row{ background:#fff; border-radius:14px; padding:15px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 3px 10px rgba(0,0,0,.05); margin-bottom:22px; cursor:pointer; }
+  .card-row .num{ font-size:15px; letter-spacing:1px; color:#2a3543; font-weight:600; }
+  .mc{ display:inline-flex; align-items:center; }
+  .mc .c{ width:22px; height:22px; border-radius:50%; }
+  .mc .c1{ background:#eb001b; }
+  .mc .c2{ background:#f79e1b; margin-left:-9px; opacity:.9; }
+  .see-all{ color:#0093d6; font-size:13px; font-weight:600; }
+
+  .venc-box{ background:#fff; border-radius:14px; padding:15px; box-shadow:0 3px 10px rgba(0,0,0,.05); display:flex; gap:12px; align-items:center; margin-bottom:20px; }
+  .venc-box .flag{ width:42px; height:42px; border-radius:10px; background:#eaf6fd; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .venc-box .vt{ font-size:13px; color:#4a5563; line-height:1.35; }
+
+  /* ===== bottom nav ===== */
+  .bottom-nav{ position:sticky; bottom:0; background:#fff; border-top:1px solid #e6eaef; display:flex; justify-content:space-around; padding:8px 0 max(8px, env(safe-area-inset-bottom)); }
+  .nav-item{ text-align:center; color:#9aa5b3; font-size:10.5px; cursor:pointer; flex:1; }
+  .nav-item .ni{ font-size:21px; display:block; margin-bottom:2px; }
+  .nav-item.on{ color:#0093d6; font-weight:700; }
+
+  /* ===== Header azul (Cuentas / Tarjetas) ===== */
+  .blue-header{ background:linear-gradient(180deg,#0093d6,#37b6e9); color:#fff; padding:14px 16px 20px; display:flex; align-items:center; justify-content:space-between; }
+  .blue-header .ttl{ font-size:18px; font-weight:700; }
+  .round-btn{ width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.25); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; border:none; }
+  .blue-body{ background:linear-gradient(180deg,#37b6e9 0%, #eef1f4 130px); flex:1; padding:0 16px 20px; }
+
+  .acct-card{ background:#fff; border-radius:16px; padding:18px; box-shadow:0 4px 14px rgba(0,0,0,.1); margin-top:6px; }
+  .acct-card .small{ font-size:13px; color:#8a95a5; }
+  .acct-card .big{ font-size:26px; font-weight:800; color:#1f2a37; margin:4px 0 14px; }
+  .acct-links{ display:flex; justify-content:space-between; border-top:1px solid #eef1f4; padding-top:12px; }
+  .acct-links a{ color:#0093d6; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
+
+  .white-box{ background:#fff; border-radius:16px; padding:6px 16px; box-shadow:0 3px 10px rgba(0,0,0,.05); margin-top:16px; }
+  .white-box h3{ font-size:15px; color:#2a3543; padding:12px 0 6px; }
+  .mov{ display:flex; justify-content:space-between; align-items:flex-start; padding:14px 0; border-top:1px solid #f0f2f5; }
+  .mov .date{ font-size:14px; color:#3a4553; font-weight:600; }
+  .mov .amt{ text-align:right; }
+  .mov .amt b{ font-size:15px; color:#1f2a37; }
+  .mov .amt small{ display:block; color:#a2acba; font-size:11px; letter-spacing:.5px; }
+  .vermas{ color:#0093d6; font-size:14px; font-weight:600; padding:14px 0; border-top:1px solid #f0f2f5; display:flex; justify-content:space-between; cursor:pointer; }
+
+  .cta-blue{ background:linear-gradient(90deg,#0093d6,#37b6e9); color:#fff; border-radius:14px; padding:16px; margin-top:16px; display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .cta-blue .ci{ font-size:22px; }
+  .cta-blue b{ font-size:15px; }
+  .cta-blue p{ font-size:12px; opacity:.9; margin-top:2px; }
+
+  /* tarjeta visual */
+  .tarjeta-card{ background:#fff; border-radius:16px; padding:18px; box-shadow:0 4px 14px rgba(0,0,0,.1); margin-top:6px; }
+  .tarjeta-top{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .tarjeta-num{ font-size:18px; letter-spacing:2px; color:#2a3543; font-weight:700; }
+  .tarjeta-name{ font-size:14px; color:#4a5563; letter-spacing:1px; margin-top:14px; }
+  .tarjeta-sub{ display:flex; justify-content:space-between; margin-top:8px; }
+  .tarjeta-sub span{ font-size:12.5px; color:#8a95a5; }
+  .tarjeta-sub a{ font-size:12.5px; color:#0093d6; font-weight:600; }
+
+  .empty-box{ background:#fff; border-radius:16px; box-shadow:0 3px 10px rgba(0,0,0,.05); margin-top:16px; padding:16px; }
+  .empty-box h3{ font-size:15px; color:#2a3543; }
+  .empty-box .empty{ text-align:center; color:#9aa5b3; font-size:14px; padding:40px 0; }
+
+  .opt-row{ background:#fff; border-radius:14px; box-shadow:0 3px 10px rgba(0,0,0,.05); margin-top:14px; padding:15px; display:flex; gap:12px; align-items:center; cursor:pointer; }
+  .opt-row.blue{ background:linear-gradient(90deg,#0093d6,#37b6e9); color:#fff; }
+  .opt-row .oi{ font-size:20px; }
+  .opt-row b{ font-size:14.5px; }
+  .opt-row p{ font-size:12px; opacity:.85; margin-top:2px; }
+  .opt-row .chev{ margin-left:auto; opacity:.7; }
+
+  .toast{ position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#2a3543; color:#fff; padding:11px 18px; border-radius:22px; font-size:13.5px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:50; max-width:80%; text-align:center; }
+  .toast.show{ opacity:.95; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ LOGIN ============ -->
+  <section class="screen active" id="login">
+    <div class="login-inner">
+      <div class="bch-logo-big">BCH<span>≡</span></div>
+      <div class="bch-sub">Banco del Chubut</div>
+      <div class="login-card">
+        <h2>Ingresá a tu cuenta</h2>
+        <div class="field">
+          <label>Usuario</label>
+          <input id="user" type="text" placeholder="Escribí tu usuario" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Clave</label>
+          <input id="pass" type="password" placeholder="Escribí tu clave" autocomplete="off">
+        </div>
+        <button class="btn-primary" onclick="entrar()">Ingresar</button>
+        <p id="login-error" style="color:#e63946; font-size:13px; text-align:center; margin-top:12px; display:none;">Usuario o clave incorrectos. Probá de nuevo.</p>
+      </div>
+      <p class="login-hint">Usuario: <b>nmbarcelo</b> &nbsp;·&nbsp; Clave: <b>nori2309</b></p>
+    </div>
+  </section>
+
+  <!-- ============ INICIO ============ -->
+  <section class="screen" id="home">
+    <div class="home-top">
+      <div class="bch-logo">BCH <span>≡</span><small>Banco del Chubut</small></div>
+      <div class="top-icons"><span>ⓘ</span><span>🔔</span></div>
+    </div>
+    <div class="greet-bar"><span>Nydia Mirtha Barcelo</span><span>👁</span></div>
+
+    <div class="content">
+      <div class="balance-card">
+        <div class="lbl">Caja de ahorro en Pesos ...0111</div>
+        <div class="balance-row">
+          <div class="balance-amount">$ 727.654,77</div>
+          <div class="ca-badge">CA</div>
+        </div>
+        <span class="link-blue" onclick="go('cuentas')">Ver movimientos ›</span>
+      </div>
+
+      <div class="actions">
+        <div class="action" onclick="toast('Opción no disponible por ahora')">
+          <div class="ic">📊</div><div class="tx">Constituir<br>Plazo Fijo</div>
+        </div>
+        <div class="action" onclick="toast('Opción no disponible por ahora')">
+          <div class="ic">📄</div><div class="tx">Pagar<br>servicios</div>
+        </div>
+        <div class="action" onclick="go('cuentas')">
+          <div class="ic">⇄</div><div class="tx">Transferir<br>dinero</div>
+        </div>
+        <div class="action" onclick="toast('Opción no disponible por ahora')">
+          <div class="ic">＋</div><div class="tx">Más<br>opciones</div>
+        </div>
+      </div>
+
+      <div class="sec-title">Tarjetas</div>
+      <div class="card-row" onclick="go('tarjetas')">
+        <div class="num">•••• 7184</div>
+        <div class="mc"><span class="c c1"></span><span class="c c2"></span></div>
+        <div class="see-all">Ver todas las tarjetas ›</div>
+      </div>
+
+      <div class="sec-title">Vencimientos</div>
+      <div class="venc-box">
+        <div class="flag">🏛</div>
+        <div class="vt"><b>Chubut - Municipalidad</b><br>de Comodoro Rivadavia</div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item on" onclick="go('home')"><span class="ni">🏠</span>Inicio</div>
+      <div class="nav-item" onclick="go('cuentas')"><span class="ni">⇄</span>Transferir</div>
+      <div class="nav-item" onclick="toast('Opción no disponible por ahora')"><span class="ni">📄</span>Pagar</div>
+      <div class="nav-item" onclick="toast('Opción no disponible por ahora')"><span class="ni">📈</span>Invertir</div>
+      <div class="nav-item" onclick="toast('Opción no disponible por ahora')"><span class="ni">☰</span>Más</div>
+    </div>
+  </section>
+
+  <!-- ============ CUENTAS ============ -->
+  <section class="screen" id="cuentas">
+    <div class="blue-header">
+      <button class="round-btn" onclick="go('home')">‹</button>
+      <div class="ttl">Cuentas</div>
+      <button class="round-btn" onclick="toast('Opción no disponible por ahora')">•••</button>
+    </div>
+    <div class="blue-body">
+      <div class="acct-card">
+        <div class="small">Caja de ahorro en pesos ...0111</div>
+        <div class="big">$ 727.654,77 <span style="float:right"><span class="ca-badge" style="width:38px;height:38px;font-size:13px;">CA</span></span></div>
+        <div class="acct-links">
+          <a onclick="toast('CBU copiado ✓')">Copiar CBU</a>
+          <a onclick="toast('Opción no disponible por ahora')">Datos de cuenta</a>
+        </div>
+      </div>
+
+      <div class="white-box">
+        <h3>Últimos movimientos</h3>
+        <div class="mov"><div class="date">01/07 D</div><div class="amt"><b>$ 1.305.082,00</b><small>DEBITOSTF</small></div></div>
+        <div class="mov"><div class="date">01/07 D</div><div class="amt"><b>$ 21.904,74</b><small>PAGOSDESE</small></div></div>
+        <div class="mov"><div class="date">30/06 C</div><div class="amt"><b>$ 136,94</b><small>CAPINT</small></div></div>
+        <div class="mov"><div class="date">26/06 C</div><div class="amt"><b>$ 1.578.665,28</b><small>ANGESSIP</small></div></div>
+        <div class="vermas" onclick="toast('Opción no disponible por ahora')"><span>Ver más</span><span>›</span></div>
+      </div>
+
+      <div class="cta-blue" onclick="toast('Opción no disponible por ahora')">
+        <div class="ci">⇉</div>
+        <div><b>Nueva transferencia</b><p>Realizá transferencias en simples pasos</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TARJETAS ============ -->
+  <section class="screen" id="tarjetas">
+    <div class="blue-header">
+      <button class="round-btn" onclick="go('home')">‹</button>
+      <div class="ttl">Tarjetas</div>
+      <button class="round-btn" onclick="toast('Opción no disponible por ahora')">•••</button>
+    </div>
+    <div class="blue-body">
+      <div class="tarjeta-card">
+        <div class="tarjeta-top">
+          <div class="tarjeta-num">•••• 7184</div>
+          <div class="mc"><span class="c c1"></span><span class="c c2"></span></div>
+        </div>
+        <div class="tarjeta-name">NYDIA MIRTHA BARCELO</div>
+        <div class="tarjeta-sub">
+          <span>1 cuenta vinculada</span>
+          <a onclick="toast('Opción no disponible por ahora')">Datos de tarjeta</a>
+        </div>
+      </div>
+
+      <div class="empty-box">
+        <h3>Consumos</h3>
+        <div class="empty">No se encontraron datos</div>
+      </div>
+
+      <div class="opt-row blue" onclick="toast('Opción no disponible por ahora')">
+        <div class="oi">🏦</div>
+        <div><b>Selección de cuenta primaria</b><p>Elegí una cuenta y empezá a operar</p></div>
+        <div class="chev">›</div>
+      </div>
+
+      <div class="opt-row" onclick="toast('Opción no disponible por ahora')">
+        <div class="oi">💳</div>
+        <div><b>Límite de extracción</b><p>Aumentá tu límite de forma segura</p></div>
+        <div class="chev" style="color:#0093d6">›</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  function go(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    // reset scroll arriba
+    document.getElementById(id).scrollTop = 0;
+  }
+  const USUARIO = "nmbarcelo";
+  const CLAVE = "nori2309";
+  function entrar(){
+    const u = document.getElementById('user').value.trim();
+    const p = document.getElementById('pass').value.trim();
+    const err = document.getElementById('login-error');
+    if(u === USUARIO && p === CLAVE){
+      err.style.display = 'none';
+      document.getElementById('pass').value = '';
+      go('home');
+    } else {
+      err.style.display = 'block';
+    }
+  }
+  let toastTimer;
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+  }
+  // Enter en el campo clave para ingresar
+  document.getElementById('pass').addEventListener('keydown', e=>{ if(e.key==='Enter') entrar(); });
+</script>
+</body>
+</html>
